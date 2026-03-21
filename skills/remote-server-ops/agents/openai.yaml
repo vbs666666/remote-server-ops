@@ -1,0 +1,7 @@
+interface:
+  display_name: "Remote Server Ops"
+  short_description: "Discover SSH hosts and run code on remote servers."
+  default_prompt: "Use $remote-server-ops to discover an SSH target, check the remote environment and GPU availability, sync changed files, run the job remotely, and pull results back."
+
+policy:
+  allow_implicit_invocation: true

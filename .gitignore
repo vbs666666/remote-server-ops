@@ -1,0 +1,18 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Shell and test artifacts
+*.log
+*.tmp
+nohup.remote.log
+
+# Python cache, in case examples are exercised locally
+__pycache__/
+*.pyc
+
+# Local environment files
+.env
+.env.*
