@@ -38,6 +38,25 @@ skills/remote-server-ops/
     └── list-ssh-hosts.sh    # SSH 主机发现脚本
 ```
 
+## 安装方式
+
+将技能目录复制到本机 Codex 的 skills 目录中：
+
+```bash
+mkdir -p ~/.codex/skills
+cp -r skills/remote-server-ops ~/.codex/skills/
+```
+
+请保持目录名为 `remote-server-ops`，这样才能稳定地通过 `$remote-server-ops` 调用该技能。
+
+## 快速开始
+
+在 Codex 提示词中直接调用：
+
+- `Use $remote-server-ops to discover available SSH hosts from local SSH config files.`
+- `Use $remote-server-ops to inspect a remote server, choose an idle GPU, sync changed files, and start training.`
+- `Use $remote-server-ops to monitor the remote log and pull the run outputs back.`
+
 ## 工作流程
 
 该技能遵循固定操作流程：
@@ -73,6 +92,17 @@ bash -n skills/remote-server-ops/scripts/*.sh
 ```bash
 shellcheck skills/remote-server-ops/scripts/*.sh
 ```
+
+## 依赖要求
+
+该技能基于 shell 工作流，不依赖 Python 环境。根据目标主机和具体流程，可能会使用：
+
+- `ssh`
+- `scp`
+- `rsync`
+- `bash`
+- `powershell`
+- `sshpass`，用于可选的非交互密码认证
 
 ## 开源说明
 

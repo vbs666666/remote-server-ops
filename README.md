@@ -38,6 +38,25 @@ skills/remote-server-ops/
     └── list-ssh-hosts.sh    # SSH host discovery helper
 ```
 
+## Installation
+
+Copy the skill directory into your local Codex skills directory:
+
+```bash
+mkdir -p ~/.codex/skills
+cp -r skills/remote-server-ops ~/.codex/skills/
+```
+
+Keep the directory name as `remote-server-ops` so the skill can be invoked consistently as `$remote-server-ops`.
+
+## Quick Start
+
+Use the skill directly in Codex prompts:
+
+- `Use $remote-server-ops to discover available SSH hosts from local SSH config files.`
+- `Use $remote-server-ops to inspect a remote server, choose an idle GPU, sync changed files, and start training.`
+- `Use $remote-server-ops to monitor the remote log and pull the run outputs back.`
+
 ## How It Works
 
 The skill follows a fixed operational flow:
@@ -73,6 +92,17 @@ If available, run:
 ```bash
 shellcheck skills/remote-server-ops/scripts/*.sh
 ```
+
+## Requirements
+
+This skill is shell-driven and does not require a Python environment. Depending on the target and workflow, it may use:
+
+- `ssh`
+- `scp`
+- `rsync`
+- `bash`
+- `powershell`
+- `sshpass` for optional non-interactive password flows
 
 ## Open Source Notes
 
