@@ -1,8 +1,12 @@
 # Remote Server Ops
 
 [![中文文档](https://img.shields.io/badge/README-%E4%B8%AD%E6%96%87-blue)](./README_CN.md)
+[![CI](https://img.shields.io/github/actions/workflow/status/vbs666666/remote-server-ops/ci.yml?branch=main&label=CI)](https://github.com/vbs666666/remote-server-ops/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 `remote-server-ops` is a Codex skill for running local work on remote servers over SSH. It helps an agent discover SSH targets, detect the remote OS, check GPU availability, sync only necessary files, start background jobs, monitor logs, and pull results back.
+
+It is designed for agent-driven engineering tasks such as remote training, evaluation, batch execution, and log inspection on Linux and Windows hosts.
 
 ## Features
 
@@ -12,6 +16,13 @@
 - Checks remote environment details before launch, including `nvidia-smi`
 - Syncs changed files instead of re-uploading the entire project
 - Starts jobs with stable log and PID files for later monitoring
+
+## Typical Use Cases
+
+- Run training or evaluation on a remote GPU server without copying the whole project
+- Inspect an unknown remote host before launching a job
+- Choose an idle GPU safely instead of attaching to a busy device
+- Pull back only logs and result artifacts that matter to the current run
 
 ## Repository Layout
 
@@ -40,6 +51,13 @@ The skill follows a fixed operational flow:
 7. Monitor status and logs.
 8. Pull results back.
 
+## Included Helpers
+
+- `skills/remote-server-ops/scripts/list-ssh-hosts.sh`: parse common SSH config files and emit concrete host entries
+- `skills/remote-server-ops/scripts/git-changed-files.sh`: list added, modified, and deleted files from a local Git worktree
+- `skills/remote-server-ops/references/posix-remote.md`: ready-to-adapt command patterns for Linux and other POSIX targets
+- `skills/remote-server-ops/references/windows-remote.md`: PowerShell-based patterns for Windows OpenSSH targets
+
 ## Local Validation
 
 This repository has no build system. The main validation is checking scripts and documentation consistency.
@@ -55,6 +73,12 @@ If available, run:
 ```bash
 shellcheck skills/remote-server-ops/scripts/*.sh
 ```
+
+## Open Source Notes
+
+- No credentials, private keys, fixed host IPs, or machine-specific secrets are stored in tracked files
+- The repository only contains generic SSH discovery paths and command templates
+- Remote deletion is intentionally gated by explicit user approval in the skill rules
 
 ## Usage Notes
 

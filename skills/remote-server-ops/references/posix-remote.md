@@ -7,7 +7,7 @@ Use this file when the remote host is Linux or another POSIX target reachable by
 List concrete hosts from all common local SSH config locations:
 
 ```bash
-bash .codex/skills/remote-server-ops/scripts/list-ssh-hosts.sh
+bash skills/remote-server-ops/scripts/list-ssh-hosts.sh
 ```
 
 Output columns:
@@ -19,7 +19,7 @@ alias<TAB>hostname<TAB>port<TAB>user<TAB>identityfile<TAB>config_path
 Optional: inspect a specific config file only:
 
 ```bash
-bash .codex/skills/remote-server-ops/scripts/list-ssh-hosts.sh /root/.ssh/config
+bash skills/remote-server-ops/scripts/list-ssh-hosts.sh /root/.ssh/config
 ```
 
 ## Basic Probe
@@ -80,13 +80,13 @@ If all GPUs are busy, stop and tell the user.
 If the local repo is git-based:
 
 ```bash
-bash .codex/skills/remote-server-ops/scripts/git-changed-files.sh .
+bash skills/remote-server-ops/scripts/git-changed-files.sh .
 ```
 
 Prefer `rsync` for many files:
 
 ```bash
-bash .codex/skills/remote-server-ops/scripts/git-changed-files.sh . | awk -F "\t" '$1 != "D" { print $2 }' > /tmp/changed-files.txt
+bash skills/remote-server-ops/scripts/git-changed-files.sh . | awk -F "\t" '$1 != "D" { print $2 }' > /tmp/changed-files.txt
 rsync -av --files-from=/tmp/changed-files.txt ./ <target>:<remote_root>/
 ```
 

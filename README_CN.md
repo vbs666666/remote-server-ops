@@ -1,8 +1,12 @@
 # Remote Server Ops
 
 [![English README](https://img.shields.io/badge/README-English-blue)](./README.md)
+[![CI](https://img.shields.io/github/actions/workflow/status/vbs666666/remote-server-ops/ci.yml?branch=main&label=CI)](https://github.com/vbs666666/remote-server-ops/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 `remote-server-ops` 是一个面向 Codex 的技能，用于通过 SSH 将本地工作负载运行到远程服务器。它可以帮助代理发现 SSH 目标、识别远程操作系统、检查 GPU 空闲情况、仅同步必要文件、启动后台任务、监控日志，并将结果拉回本地。
+
+它适合代理驱动的工程任务，例如远程训练、评测、批处理执行以及在 Linux 和 Windows 主机上的日志排查。
 
 ## 功能特性
 
@@ -12,6 +16,13 @@
 - 启动前检查远程环境，包括 `nvidia-smi`
 - 仅同步变更文件，而不是重复上传整个项目
 - 使用稳定的日志和 PID 文件启动任务，便于后续监控
+
+## 典型使用场景
+
+- 在远程 GPU 服务器上运行训练或评测，而不是整仓重复上传
+- 在启动任务前检查一台陌生远程主机的运行环境
+- 安全选择空闲 GPU，避免占用正在使用的设备
+- 只拉回当前任务需要的日志和结果文件
 
 ## 仓库结构
 
@@ -40,6 +51,13 @@ skills/remote-server-ops/
 7. 监控运行状态和日志。
 8. 拉回结果文件。
 
+## 内置辅助组件
+
+- `skills/remote-server-ops/scripts/list-ssh-hosts.sh`：解析常见 SSH 配置文件并输出可用主机
+- `skills/remote-server-ops/scripts/git-changed-files.sh`：列出本地 Git 工作区中的新增、修改和删除文件
+- `skills/remote-server-ops/references/posix-remote.md`：Linux 和其他 POSIX 目标的命令模板
+- `skills/remote-server-ops/references/windows-remote.md`：Windows OpenSSH 目标的 PowerShell 模板
+
 ## 本地校验
 
 本仓库没有单独的构建系统，主要校验方式是脚本语法检查和文档一致性检查。
@@ -55,6 +73,12 @@ bash -n skills/remote-server-ops/scripts/*.sh
 ```bash
 shellcheck skills/remote-server-ops/scripts/*.sh
 ```
+
+## 开源说明
+
+- 跟踪文件中不包含凭据、私钥、固定主机 IP 或机器专属敏感信息
+- 仓库内仅保留通用 SSH 发现路径和命令模板
+- 技能规则明确要求删除远程文件前必须获得用户批准
 
 ## 使用说明
 
