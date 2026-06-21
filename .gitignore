@@ -16,3 +16,5 @@ __pycache__/
 # Local environment files
 .env
 .env.*
+.omx/
+skills/remote-server-ops/servers.local.json

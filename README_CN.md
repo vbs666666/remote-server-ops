@@ -4,7 +4,7 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/vbs666666/remote-server-ops/ci.yml?branch=main&label=CI)](https://github.com/vbs666666/remote-server-ops/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-`remote-server-ops` 是一个面向 Codex 的技能，用于通过 SSH 将本地工作负载运行到远程服务器。它可以帮助代理发现 SSH 目标、识别远程操作系统、检查 GPU 空闲情况、仅同步必要文件、启动后台任务、监控日志，并将结果拉回本地。
+`remote-server-ops` 是一个通用的 agent 技能，用于通过 SSH 将本地工作负载运行到远程服务器。它可以帮助代理发现 SSH 目标、识别远程操作系统、检查 GPU 空闲情况、仅同步必要文件、启动后台任务、监控日志，并将结果拉回本地。
 
 它适合代理驱动的工程任务，例如远程训练、评测、批处理执行以及在 Linux 和 Windows 主机上的日志排查。
 
@@ -29,6 +29,7 @@
 ```text
 skills/remote-server-ops/
 ├── SKILL.md                 # 主流程与操作规则
+├── servers.example.json     # 本地服务器配置示例
 ├── agents/openai.yaml       # 代理元数据
 ├── references/
 │   ├── posix-remote.md      # POSIX 命令参考
@@ -40,18 +41,20 @@ skills/remote-server-ops/
 
 ## 安装方式
 
-将技能目录复制到本机 Codex 的 skills 目录中：
+将技能目录复制到 agent 的本地 skills 目录中：
 
 ```bash
-mkdir -p ~/.codex/skills
-cp -r skills/remote-server-ops ~/.codex/skills/
+mkdir -p ~/.agent/skills
+cp -r skills/remote-server-ops ~/.agent/skills/
 ```
 
 请保持目录名为 `remote-server-ops`，这样才能稳定地通过 `$remote-server-ops` 调用该技能。
 
+也可以直接让 agent 读取 `skills/remote-server-ops/SKILL.md` 以及其中引用的文件。
+
 ## 快速开始
 
-在 Codex 提示词中直接调用：
+在 agent 提示词中直接调用：
 
 - `Use $remote-server-ops to discover available SSH hosts from local SSH config files.`
 - `Use $remote-server-ops to inspect a remote server, choose an idle GPU, sync changed files, and start training.`
@@ -74,8 +77,19 @@ cp -r skills/remote-server-ops ~/.codex/skills/
 
 - `skills/remote-server-ops/scripts/list-ssh-hosts.sh`：解析常见 SSH 配置文件并输出可用主机
 - `skills/remote-server-ops/scripts/git-changed-files.sh`：列出本地 Git 工作区中的新增、修改和删除文件
+- `skills/remote-server-ops/servers.example.json`：私有 `servers.local.json` 服务器库的结构示例
 - `skills/remote-server-ops/references/posix-remote.md`：Linux 和其他 POSIX 目标的命令模板
 - `skills/remote-server-ops/references/windows-remote.md`：Windows OpenSSH 目标的 PowerShell 模板
+
+## 服务器库
+
+技能会优先读取 `skills/remote-server-ops/servers.local.json`。该文件已被 git 忽略，可保存本机服务器别名、主机、用户名、密钥路径、密码和远程工作目录。
+
+如果用户用自然语言提供服务器凭据并要求记住，代理应将该服务器新增或更新到 `servers.local.json`，在支持的平台上执行 `chmod 600`，并且不要把密码回显给用户。
+
+更新 `servers.local.json` 时，代理必须使用 JSON 解析器，按 2 空格缩进重写完整文件，写入后校验 JSON，禁止直接追加原始文本。
+
+如果没有匹配的已存服务器，技能再回退到 `list-ssh-hosts.sh` 从 SSH config 发现主机。
 
 ## 本地校验
 
@@ -107,6 +121,7 @@ shellcheck skills/remote-server-ops/scripts/*.sh
 ## 开源说明
 
 - 跟踪文件中不包含凭据、私钥、固定主机 IP 或机器专属敏感信息
+- `servers.local.json` 已被明确忽略，因为它可能包含本地凭据
 - 仓库内仅保留通用 SSH 发现路径和命令模板
 - 技能规则明确要求删除远程文件前必须获得用户批准
 

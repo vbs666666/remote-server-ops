@@ -1,0 +1,22 @@
+{
+  "servers": [
+    {
+      "alias": "gpu-box",
+      "host": "192.0.2.10",
+      "port": 22,
+      "user": "alice",
+      "auth": "key",
+      "key_path": "~/.ssh/id_ed25519",
+      "remote_root": "/home/alice/project"
+    },
+    {
+      "alias": "password-box",
+      "host": "198.51.100.20",
+      "port": 22,
+      "user": "bob",
+      "auth": "password",
+      "password": "replace-with-local-password",
+      "remote_root": "/home/bob/project"
+    }
+  ]
+}

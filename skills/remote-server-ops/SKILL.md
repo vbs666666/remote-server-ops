@@ -1,13 +1,13 @@
 ---
 name: remote-server-ops
-description: Use this skill when a coding agent needs to discover SSH targets, choose a remote server, sync changed local files, inspect remote software and GPU availability, start code on a remote server, monitor logs, and pull results back. Supports password or key authentication and both POSIX and Windows remote hosts.
+description: Use this skill when an agent needs to discover SSH targets, choose a remote server, sync changed local files, inspect remote software and GPU availability, start code on a remote server, monitor logs, and pull results back. Supports password or key authentication and both POSIX and Windows remote hosts.
 ---
 
 # Remote Server Ops
 
 Use this skill when the user wants the agent to run code from the local workspace on a remote server.
 
-This skill is built for coding agents. It should not depend on a Python environment. Prefer direct `ssh`, `scp`, `rsync`, `tar`, `bash`, and `powershell` flows. The existing `tools/` directory may be read for defaults, but this skill must still work without it.
+This skill is built for agents. It should not depend on a Python environment. Prefer direct `ssh`, `scp`, `rsync`, `tar`, `bash`, and `powershell` flows. The existing `tools/` directory may be read for defaults, but this skill must still work without it.
 
 ## Trigger Conditions
 
@@ -23,7 +23,7 @@ Use this skill when the user asks to:
 
 ## Workflow
 
-1. Discover SSH targets.
+1. Resolve the server target from the local server store, the user's current message, or SSH config discovery.
 2. Resolve authentication.
 3. Detect remote OS and shell.
 4. Run preflight checks, especially GPU availability.
@@ -32,7 +32,81 @@ Use this skill when the user asks to:
 7. Monitor status and logs.
 8. Pull results back to local.
 
-## 1. Discover SSH Targets
+## 1. Resolve Server Targets
+
+Prefer a local server store before probing SSH config files.
+
+Server store:
+
+- Use `skills/remote-server-ops/servers.local.json` as the local private server store.
+- Keep `servers.local.json` out of git. It may contain passwords or machine-specific paths.
+- Use [servers.example.json](servers.example.json) as the schema example only.
+- If creating or updating `servers.local.json`, write valid JSON and set owner-only permissions when the platform supports it:
+
+```bash
+chmod 600 skills/remote-server-ops/servers.local.json
+```
+
+Schema:
+
+```json
+{
+  "servers": [
+    {
+      "alias": "gpu-box",
+      "host": "192.0.2.10",
+      "port": 22,
+      "user": "alice",
+      "auth": "key",
+      "key_path": "~/.ssh/id_ed25519",
+      "remote_root": "/home/alice/project"
+    }
+  ]
+}
+```
+
+Accepted fields:
+
+- `alias`: short name the user can request later
+- `host`: hostname or IP address
+- `port`: SSH port, default `22`
+- `user`: SSH username
+- `auth`: `key` or `password`
+- `key_path`: private key path for `auth=key`
+- `password`: password for `auth=password`
+- `local_root`: optional local project root override
+- `remote_root`: remote project root
+- `os`: optional `posix` or `windows` hint
+
+Resolution order:
+
+1. If `servers.local.json` exists and contains matching servers, use it first.
+2. If the user provides server details in natural language, extract `alias`, `host`, `port`, `user`, `auth`, `password` or `key_path`, and roots when present, then save or update that entry in `servers.local.json`.
+3. If no stored or user-provided server is available, discover SSH targets from local SSH config files.
+
+Do not print stored passwords in logs or summaries. Refer to them as present or missing.
+
+JSON write rules:
+
+- Never append raw text to `servers.local.json`.
+- Read the existing JSON with a JSON parser, update the matching `alias` entry or append one new entry, then rewrite the whole file.
+- Keep each server object in this field order when a field exists: `alias`, `host`, `port`, `user`, `auth`, `key_path`, `password`, `local_root`, `remote_root`, `os`.
+- Use 2-space indentation.
+- Write to a temporary file first, validate it as JSON, then move it over `servers.local.json`.
+- After writing, run a JSON parse check such as:
+
+```bash
+python3 -m json.tool skills/remote-server-ops/servers.local.json >/dev/null
+```
+
+- If no JSON parser is available, do not update `servers.local.json`; ask the user to install `python3`, `jq`, or edit the file manually.
+- Set owner-only permissions after each write when supported:
+
+```bash
+chmod 600 skills/remote-server-ops/servers.local.json
+```
+
+## 2. Discover SSH Targets
 
 - First inspect local SSH config files, not only `~/.ssh/config`.
 - Use [scripts/list-ssh-hosts.sh](scripts/list-ssh-hosts.sh) to list concrete `Host` entries.
@@ -53,7 +127,7 @@ Use this skill when the user asks to:
   - `local_root`
   - `remote_root`
 
-## 2. Authentication
+## 3. Authentication
 
 - `auth=key`: use `ssh -i <key_path>` and `scp -i <key_path>`.
 - `auth=password`: prefer `sshpass` if it is installed.
@@ -64,14 +138,14 @@ Use this skill when the user asks to:
 
 When reading a Windows key from `/mnt/c/...`, verify it is an OpenSSH key rather than `.ppk`. If the key is PuTTY `.ppk`, tell the user it must be converted first.
 
-## 3. Detect Remote OS
+## 4. Detect Remote OS
 
 - Try a POSIX probe first: `ssh ... 'uname -s'`
 - If that fails or clearly is not POSIX, try a PowerShell probe.
 - Use [references/posix-remote.md](references/posix-remote.md) for Linux or other POSIX targets.
 - Use [references/windows-remote.md](references/windows-remote.md) for Windows OpenSSH targets.
 
-## 4. Preflight Checks
+## 5. Preflight Checks
 
 Before running any code, inspect:
 
@@ -91,7 +165,7 @@ GPU policy:
 
 Use the GPU selection snippets in [references/posix-remote.md](references/posix-remote.md) or [references/windows-remote.md](references/windows-remote.md).
 
-## 5. Sync Policy
+## 6. Sync Policy
 
 - Do not re-upload the whole project by default.
 - If the local project is a git repo, use [scripts/git-changed-files.sh](scripts/git-changed-files.sh) to collect changed, untracked, and deleted files.
@@ -105,7 +179,7 @@ Preferred order:
 2. `scp` for a small set of changed files
 3. archive upload only when the first two are not practical
 
-## 6. Start The Remote Job
+## 7. Start The Remote Job
 
 For POSIX targets:
 
@@ -123,7 +197,7 @@ For Windows targets:
 
 The exact command forms are in the reference files.
 
-## 7. Monitor
+## 8. Monitor
 
 After starting:
 
@@ -137,7 +211,7 @@ Preferred checks:
 - POSIX: `ps -fp <pid>`, `tail -n 100 <log>`, `nvidia-smi`
 - Windows: `Get-Process -Id <pid>`, `Get-Content -Tail 100 <log>`, `nvidia-smi`
 
-## 8. Pull Results Back
+## 9. Pull Results Back
 
 - Pull back the log file first.
 - Then pull back only the run outputs the user cares about.
@@ -147,6 +221,8 @@ Preferred checks:
 ## Safety Rules
 
 - Do not guess which server to use when multiple real choices exist. Ask.
+- Do not commit `servers.local.json` or any real credentials.
+- Do not echo stored passwords back to the user.
 - Do not start on a busy GPU.
 - Do not delete remote files or directories unless the user clearly requested that.
 - Do not rely on `tools/remote_ops.py` being installed or runnable.
