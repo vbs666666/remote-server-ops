@@ -84,7 +84,7 @@ cp -r skills/remote-server-ops <agent-skills-dir>/
 
 技能会优先读取 `skills/remote-server-ops/servers.local.json`。该文件已被 git 忽略，可保存本机服务器别名、主机、用户名、密钥路径、密码和远程工作目录。
 
-如果用户用自然语言提供服务器凭据并要求记住，代理应将该服务器新增或更新到 `servers.local.json`，在支持的平台上执行 `chmod 600`，并且不要把密码回显给用户。
+如果用户用自然语言提供服务器凭据，代理默认应将该服务器新增或更新到 `servers.local.json`，密码认证时也默认保存密码。只有当用户明确说一次性使用、不要保存或不要记住时才不保存。在支持的平台上执行 `chmod 600`，并且不要把密码回显给用户。
 
 更新 `servers.local.json` 时，代理必须使用 JSON 解析器，按 2 空格缩进重写完整文件，写入后校验 JSON，禁止直接追加原始文本。
 

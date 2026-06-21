@@ -81,10 +81,15 @@ Accepted fields:
 Resolution order:
 
 1. If `servers.local.json` exists and contains matching servers, use it first.
-2. If the user provides server details in natural language, extract `alias`, `host`, `port`, `user`, `auth`, `password` or `key_path`, and roots when present, then save or update that entry in `servers.local.json`.
+2. If the user provides server details in natural language, extract `alias`, `host`, `port`, `user`, `auth`, `password` or `key_path`, and roots when present, then save or update that entry in `servers.local.json` by default.
 3. If no stored or user-provided server is available, discover SSH targets from local SSH config files.
 
-Do not print stored passwords in logs or summaries. Refer to them as present or missing.
+Default persistence policy:
+
+- Save user-provided server details to the local private `servers.local.json` by default, including passwords for `auth=password`.
+- Do not save only when the user explicitly says not to remember, not to save, or to use the credentials one time only.
+- Do not print stored passwords in logs or summaries. Refer to them as present or missing.
+- Do not commit `servers.local.json` or any real credentials.
 
 JSON write rules:
 

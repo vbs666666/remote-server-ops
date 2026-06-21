@@ -84,7 +84,7 @@ The skill follows a fixed operational flow:
 
 The skill first looks for `skills/remote-server-ops/servers.local.json`. This file is ignored by git and may hold local server details such as aliases, hosts, usernames, key paths, passwords, and remote roots.
 
-If the user gives server credentials in natural language and asks the agent to remember them, the agent should save or update that server in `servers.local.json`, set `chmod 600` when possible, and avoid printing passwords back to the user.
+If the user gives server credentials in natural language, the agent should save or update that server in `servers.local.json` by default, including passwords for password auth. Do not save only when the user explicitly asks for one-time use or says not to remember the server. Set `chmod 600` when possible, and avoid printing passwords back to the user.
 
 When updating `servers.local.json`, the agent must use a JSON parser, rewrite the full file with 2-space indentation, validate it after writing, and never append raw text.
 
