@@ -41,11 +41,10 @@ skills/remote-server-ops/
 
 ## 安装方式
 
-将技能目录复制到 agent 的本地 skills 目录中：
+将技能目录复制到你的 agent 支持的 skills 或 instructions 目录中：
 
 ```bash
-mkdir -p ~/.agent/skills
-cp -r skills/remote-server-ops ~/.agent/skills/
+cp -r skills/remote-server-ops <agent-skills-dir>/
 ```
 
 请保持目录名为 `remote-server-ops`，这样才能稳定地通过 `$remote-server-ops` 调用该技能。

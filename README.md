@@ -41,11 +41,10 @@ skills/remote-server-ops/
 
 ## Installation
 
-Copy the skill directory into your agent's local skills directory:
+Copy the skill directory into the skills or instruction directory supported by your agent:
 
 ```bash
-mkdir -p ~/.agent/skills
-cp -r skills/remote-server-ops ~/.agent/skills/
+cp -r skills/remote-server-ops <agent-skills-dir>/
 ```
 
 Keep the directory name as `remote-server-ops` so the skill can be invoked consistently as `$remote-server-ops`.
